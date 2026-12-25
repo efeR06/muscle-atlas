@@ -1,0 +1,4 @@
+const NAME = 'muscle-atlas-91789ea6bbad', FILES = ["./","assets/archivo-latin-wdth-normal-DY7AcnAa.woff2","assets/index-CQdvqAJQ.js","assets/index-DnnEyMbA.css","assets/meshopt_decoder_reference-CbS4gnZ5.js","body.bin","body.json","icon-180.png","icon-192.png","icon-512.png","index.html","manifest.webmanifest"];
+addEventListener('install', (e) => e.waitUntil(caches.open(NAME).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))).then(() => skipWaiting())));
+addEventListener('activate', (e) => e.waitUntil(caches.keys().then((all) => Promise.all(all.filter((n) => n.startsWith('muscle-atlas-') && n !== NAME).map((n) => caches.delete(n)))).then(() => clients.claim())));
+addEventListener('fetch', (e) => { if (e.request.method === 'GET' && new URL(e.request.url).origin === location.origin) e.respondWith(caches.open(NAME).then((c) => c.match(e.request, { ignoreSearch: true })).then((r) => r || fetch(e.request))); });

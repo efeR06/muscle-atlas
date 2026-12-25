@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Muscle atlas</title>
+<meta name="claude:search" content="An interactive 3D human body for lifters. Turn the figure, tap any of 50 muscles and see gym exercises ranked for growing it, then watch the figure perform the exercise while every working muscle lights up from amber to red. Dark sports look, made for phones. Also: anatomy viewer, exercise finder, muscle map.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0c0d10">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Muscle atlas">
+  <script type="module" crossorigin src="./assets/index-CQdvqAJQ.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DnnEyMbA.css">
+</head>
+<body>
+<canvas id="stage" aria-label="3D body. Drag to turn it, pinch to zoom, tap a muscle to select it."></canvas>
+
+<header id="top">
+  <button id="back" class="icon" hidden aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <h1 id="brand">Muscle atlas</h1>
+  <button id="find" class="pill"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>Find</button>
+</header>
+
+<button id="chip" hidden></button>
+
+<div id="tools">
+  <div class="seg" role="group" aria-label="Side of the body"><button id="front" aria-pressed="true">Front</button><button id="rear" aria-pressed="false">Back</button></div>
+  <button id="xray" class="pill" aria-pressed="false">X-ray</button>
+</div>
+
+<p id="hint">Tap a muscle to see its best exercises</p>
+
+<section id="sheet" aria-live="off" hidden>
+  <button id="grab" aria-label="Resize panel"><i></i></button>
+  <div id="transport" hidden>
+    <button id="play" class="icon solid" aria-label="Pause"><svg viewBox="0 0 24 24"><path id="playicon" d="M8 5v14M16 5v14"/></svg></button>
+    <label class="scrub"><span id="phase">Lift</span><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Position in the rep"></label>
+    <button id="speed" class="pill" aria-label="Playback speed">1×</button>
+  </div>
+  <div id="content" tabindex="-1"></div>
+</section>
+
+<dialog id="finder" aria-label="Find a muscle or exercise">
+  <form method="dialog"><input id="query" type="search" placeholder="Muscle or exercise" autocomplete="off" aria-label="Search"><button class="pill" value="close">Close</button></form>
+  <div id="results"></div>
+</dialog>
+
+<div id="load"><p>Loading the body</p><progress id="bar" max="1" value="0"></progress><p id="loadnote"></p></div>
+</body>
+</html>
