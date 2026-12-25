@@ -1,0 +1,60 @@
+// The 50 trainable muscles. `parts` are regexes over Z-Anatomy structure ids (side suffix removed).
+// `deep` muscles sit under others: the app reveals them by fading what covers them.
+const m = (id, name, latin, region, view, parts, extra = {}) => ({ id, name, latin, region, view, parts, ...extra });
+
+export const REGIONS = ['Neck', 'Shoulders', 'Chest', 'Back', 'Arms', 'Core', 'Hips', 'Thighs', 'Lower legs'];
+
+export const MUSCLES = [
+  m('scm', 'Front of neck', 'Sternocleidomastoid', 'Neck', 'front', ['^sternocleidomastoid']),
+  m('neck-ext', 'Back of neck', 'Splenius & semispinalis capitis', 'Neck', 'back', ['^splenius_c', '^semispinalis_c', '^longissimus_c', '^spinalis_c', '^iliocostalis_colli', '^levator_scapulae'], { deep: true }),
+  m('traps-upper', 'Upper traps', 'Trapezius, descending part', 'Back', 'back', ['^ascending_part_of_trapezius']), // source labels are swapped
+  m('traps-mid', 'Middle traps', 'Trapezius, transverse part', 'Back', 'back', ['^transverse_part_of_trapezius']),
+  m('traps-lower', 'Lower traps', 'Trapezius, ascending part', 'Back', 'back', ['^descending_part_of_trapezius']),
+  m('delt-front', 'Front delts', 'Deltoid, clavicular part', 'Shoulders', 'front', ['^clavicular_part_of_deltoid']),
+  m('delt-side', 'Side delts', 'Deltoid, acromial part', 'Shoulders', 'side', ['^acromial_part_of_deltoid']),
+  m('delt-rear', 'Rear delts', 'Deltoid, spinal part', 'Shoulders', 'back', ['^scapular_spinal_part_of_deltoid']),
+  m('supraspinatus', 'Supraspinatus', 'Supraspinatus', 'Shoulders', 'back', ['^supraspinatus'], { deep: true }),
+  m('infraspinatus', 'External rotators', 'Infraspinatus & teres minor', 'Shoulders', 'back', ['^infraspinatus', '^teres_minor']),
+  m('subscapularis', 'Subscapularis', 'Subscapularis', 'Shoulders', 'front', ['^subscapularis'], { deep: true }),
+  m('pec-upper', 'Upper chest', 'Pectoralis major, clavicular head', 'Chest', 'front', ['^clavicular_head_of_pectoralis']),
+  m('pec-mid', 'Middle chest', 'Pectoralis major, sternocostal head', 'Chest', 'front', ['^sternocostal_head_of_pectoralis']),
+  m('pec-lower', 'Lower chest', 'Pectoralis major, abdominal part', 'Chest', 'front', ['^abdominal_part_of_pectoralis']),
+  m('serratus', 'Serratus', 'Serratus anterior', 'Chest', 'side', ['^serratus_anterior']),
+  m('lats', 'Lats', 'Latissimus dorsi', 'Back', 'back', ['^latissimus_dorsi']),
+  m('teres-major', 'Teres major', 'Teres major', 'Back', 'back', ['^teres_major']),
+  m('rhomboids', 'Rhomboids', 'Rhomboid major & minor', 'Back', 'back', ['^rhomboid_'], { deep: true }),
+  m('erectors', 'Spinal erectors', 'Erector spinae & multifidus', 'Back', 'back', ['^iliocostalis_(lumb|thor)', '^longissimus_thor', '^spinalis_thor', '^semispinalis_thor', '^multifidus_(lumb|thor)'], { deep: true }),
+  m('ql', 'Side of lower back', 'Quadratus lumborum', 'Back', 'back', ['^quadratus_lumborum'], { deep: true }),
+  m('biceps-long', 'Biceps, outer head', 'Biceps brachii, long head', 'Arms', 'front', ['^long_head_of_biceps_brachii']),
+  m('biceps-short', 'Biceps, inner head', 'Biceps brachii, short head', 'Arms', 'front', ['^short_head_of_biceps_brachii']),
+  m('brachialis', 'Brachialis', 'Brachialis', 'Arms', 'side', ['^brachialis']),
+  m('brachioradialis', 'Brachioradialis', 'Brachioradialis', 'Arms', 'front', ['^brachioradialis']),
+  m('triceps-long', 'Triceps, long head', 'Triceps brachii, long head', 'Arms', 'back', ['^long_head_of_triceps']),
+  m('triceps-lateral', 'Triceps, outer head', 'Triceps brachii, lateral head', 'Arms', 'back', ['^lateral_head_of_triceps']),
+  m('triceps-medial', 'Triceps, medial head', 'Triceps brachii, medial head', 'Arms', 'back', ['^medial_head_of_triceps']),
+  m('forearm-flexors', 'Forearm flexors', 'Wrist & finger flexors', 'Arms', 'front', ['^flexor_carpi', '^h.*flexor_carpi', '^ulnar_head_of_flexor_carpi', 'flexor_digitorum_(prof|superf)', '^palmaris', 'pronator', '^flexor_pollicis_longus']),
+  m('forearm-extensors', 'Forearm extensors', 'Wrist & finger extensors', 'Arms', 'back', ['^extensor_carpi', 'head_of_extensor_carpi', '^extensor_digitorum$', '^extensor_digiti_minimi', '^extensor_indicis', '^extensor_pollicis', '^abductor_pollicis_longus', '^supinator', '^anconeus']),
+  m('abs-upper', 'Upper abs', 'Rectus abdominis, above the navel', 'Core', 'front', ['^rectus_abdominis'], { split: 'above' }),
+  m('abs-lower', 'Lower abs', 'Rectus abdominis, below the navel', 'Core', 'front', ['^rectus_abdominis', '^pyramidalis'], { split: 'below' }),
+  m('obliques', 'Obliques', 'External oblique', 'Core', 'front', ['^external_abdominal_oblique']),
+  m('deep-core', 'Deep core', 'Internal oblique & transversus abdominis', 'Core', 'front', ['^internal_abdominal_oblique', '^transversus_abdominis'], { deep: true }),
+  m('glute-max', 'Glute max', 'Gluteus maximus', 'Hips', 'back', ['^gluteus_maximus']),
+  m('glute-med', 'Side glutes', 'Gluteus medius & minimus', 'Hips', 'side', ['^gluteus_medius', '^gluteus_minimus']),
+  m('tfl', 'TFL', 'Tensor fasciae latae', 'Hips', 'side', ['^tensor_fasciae_latae']),
+  m('hip-flexors', 'Hip flexors', 'Iliacus & psoas major', 'Hips', 'front', ['^iliacus', '^psoas_major'], { deep: true }),
+  m('adductors', 'Inner thigh', 'Adductor longus & brevis, pectineus, gracilis', 'Thighs', 'front', ['^adductor_(brevis|longus)', '^pectineus', '^gracilis']),
+  m('adductor-magnus', 'Adductor magnus', 'Adductor magnus', 'Thighs', 'back', ['^adductor_(magnus|minimus)'], { deep: true }),
+  m('rectus-femoris', 'Quads, middle', 'Rectus femoris', 'Thighs', 'front', ['^rectus_femoris']),
+  m('vastus-lateralis', 'Quads, outer sweep', 'Vastus lateralis', 'Thighs', 'front', ['^vastus_lateralis']),
+  m('vastus-medialis', 'Quads, teardrop', 'Vastus medialis', 'Thighs', 'front', ['^vastus_medialis']),
+  m('vastus-intermedius', 'Quads, deep', 'Vastus intermedius', 'Thighs', 'front', ['^vastus_intermedius'], { deep: true }),
+  m('sartorius', 'Sartorius', 'Sartorius', 'Thighs', 'front', ['^sartorius']),
+  m('biceps-femoris', 'Outer hamstrings', 'Biceps femoris', 'Thighs', 'back', ['head_of_biceps_femoris']),
+  m('inner-hamstrings', 'Inner hamstrings', 'Semitendinosus & semimembranosus', 'Thighs', 'back', ['^semitendinosus', '^semimembranosus_muscle']),
+  m('gastrocnemius', 'Calves', 'Gastrocnemius', 'Lower legs', 'back', ['head_of_gastrocnemius', '^calcaneal_tendon', '^plantaris']),
+  m('soleus', 'Soleus', 'Soleus', 'Lower legs', 'back', ['^soleus']),
+  m('tibialis', 'Shins', 'Tibialis anterior', 'Lower legs', 'front', ['^tibialis_anterior', '^extensor_digitorum_longus', '^tendon_of_extensor_digitorum_longus', '^extensor_hallucis_longus']),
+  m('peroneals', 'Outer calf', 'Fibularis longus & brevis', 'Lower legs', 'side', ['^fibularis']),
+];
+
+export const MUSCLE_BY_ID = Object.fromEntries(MUSCLES.map((x) => [x.id, x]));

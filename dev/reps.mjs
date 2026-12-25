@@ -1,0 +1,10 @@
+// Contact sheets from the built app itself: start, middle and end of each rep. node dev/reps.mjs OUT part parts [ids]
+import { createRequire } from 'node:module'; const pw = createRequire('/')('playwright'); const [, , out, part, parts, only] = process.argv;
+const { EXERCISES } = await import('../src/data/exercises.js'); const { REP } = await import('../src/motions.js'); const ids = (only ? only.split(',') : EXERCISES.map((e) => e.id)).filter((_, i) => i % +parts === +part), t0 = Date.now();
+const b = await pw.chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const p = await (await b.newContext({ viewport: { width: 390, height: 780 }, reducedMotion: 'reduce' })).newPage(); p.on('pageerror', (e) => console.log('ERR', e.message)); await p.goto('http://localhost:5200/#' + ids[0]); await p.waitForFunction(() => window.atlas, null, { timeout: 40000 });
+await p.evaluate(() => { const S = window.atlas.S; S.renderer.setPixelRatio(0.7); S.key.castShadow = false; S.renderer.setPixelRatio = () => {}; });
+await p.addStyleTag({ content: '#top,#tools,#sheet{visibility:hidden}' }); const total = REP.lift + REP.squeeze + REP.lower + REP.stretch;
+for (const id of ids) { await p.evaluate((id) => { location.hash = id; }, id); await p.waitForFunction((id) => window.atlas.state.exercise === id && !window.atlas.tween, id);
+  for (const [n, t] of [[0, 0.001], [1, REP.lift / 2], [2, REP.lift + 0.01]]) { await p.evaluate((x) => { const s = document.getElementById('seek'); s.value = x; s.dispatchEvent(new Event('input')); return new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r)))); }, Math.round(t / total * 1000)); await p.screenshot({ path: `${out}/${String(EXERCISES.findIndex((e) => e.id === id)).padStart(2, '0')}-${id}-${n}.png`, clip: { x: 0, y: 40, width: 390, height: 400 } }); } }
+console.log(part, ids.length, 'exercises', ((Date.now() - t0) / 1000).toFixed(0) + 's'); await b.close();

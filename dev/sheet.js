@@ -1,0 +1,21 @@
+import * as THREE from 'three';
+import { loadBody, STAND } from '/src/body.js';
+import { makeStage } from '/src/stage.js';
+import { MOTIONS, tension } from '/src/motions.js';
+import { buildProps } from '/src/props.js';
+import { EXERCISE_BY_ID } from '/src/data/exercises.js';
+const canvas = document.getElementById('c');
+const { renderer, scene, camera, follow } = makeStage(canvas, { ratio: 1 });
+const body = await loadBody('/'); scene.add(body.mesh);
+const props = new THREE.Group(); scene.add(props);
+window.T = THREE; window.body = body; window.STAND = STAND; window.props = props; window.scene = scene;
+window.shot = (views, w, h) => { // views: [{yaw,pitch,dist,at,setup}]
+  const cols = Math.min(views.length, window.COLS || 4), rows = Math.ceil(views.length / cols); renderer.setSize(cols * w, rows * h); renderer.setScissorTest(true); renderer.autoClear = false; renderer.setClearColor(0x0b0c0f, 1); renderer.clear();
+  views.forEach((v, i) => { v.setup?.(); const at = new THREE.Vector3(...(v.at || [0, 0.87, 0.03])), y = v.yaw * Math.PI / 180, p = (v.pitch || 0) * Math.PI / 180, d = v.dist || 4.3;
+    camera.aspect = w / h; camera.updateProjectionMatrix(); camera.position.set(at.x + d * Math.sin(y) * Math.cos(p), at.y + d * Math.sin(p), at.z + d * Math.cos(y) * Math.cos(p)); camera.lookAt(at); camera.updateMatrixWorld(); follow(at);
+    const X = (i % cols) * w, Y = (rows - 1 - Math.floor(i / cols)) * h; renderer.setViewport(X, Y, w, h); renderer.setScissor(X, Y, w, h); renderer.render(scene, camera); });
+};
+let cur, curId; const show = (id, k) => { if (id !== curId) { cur?.dispose(); cur = buildProps(MOTIONS[id].props); scene.add(cur.group); curId = id; } body.pose(MOTIONS[id].pose(k)); cur.update(body.rig, k); const e = EXERCISE_BY_ID[id]; body.meta.muscles.forEach((m, i) => { const h = (e.activation[m.id] || 0) / 100 * tension(e, m.id, k, 'lift'); body.set(i + 1, { heat: h, swell: h }); }); };
+window.sheet = (ids, w, h, ks = [0, 1], extra = {}) => { window.COLS = Math.floor(1680 / w); shot(ids.flatMap((id) => ks.map((k) => ({ ...MOTIONS[id].camera, ...extra, setup: () => show(id, k) }))), w, h); };
+window.show = show; window.MOTIONS = MOTIONS;
+window.ready = true;

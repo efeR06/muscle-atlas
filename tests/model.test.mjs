@@ -1,0 +1,7 @@
+import test from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync } from 'node:fs';
+import { MeshoptDecoder as wasm } from 'meshoptimizer/decoder'; import { MeshoptDecoder as js } from '../node_modules/meshoptimizer/meshopt_decoder_reference.js';
+const meta = JSON.parse(readFileSync(new URL('../public/body.json', import.meta.url))), file = readFileSync(new URL('../public/body.bin', import.meta.url)), at = (s) => new Uint8Array(file.buffer, file.byteOffset + s.offset, s.bytes);
+test('body file has the size the app expects', () => assert.equal(file.length, meta.bytes));
+test('the JavaScript fallback decodes the body exactly like WebAssembly', async () => { await wasm.ready; const both = (n, size, src, fn) => { const a = new Uint8Array(n * size), b = new Uint8Array(n * size); wasm[fn](a, n, size, src); js[fn](b, n, size, src); return [a, b]; };
+  for (const s of meta.streams) { const [a, b] = both(meta.vertices, s.stride, at(s), 'decodeVertexBuffer'); assert.ok(Buffer.compare(a, b) === 0); }
+  const [a, b] = both(meta.indices, 4, at(meta.index), 'decodeIndexBuffer'), x = new Uint32Array(a.buffer), y = new Uint32Array(b.buffer); let bad = 0; for (let i = 0; i < x.length; i += 3) { const k = (q) => { const t = [q[i], q[i + 1], q[i + 2]], m = t.indexOf(Math.min(...t)); return [t[m], t[(m + 1) % 3], t[(m + 2) % 3]].join(); }; if (k(x) !== k(y)) bad++; } assert.equal(bad, 0); });

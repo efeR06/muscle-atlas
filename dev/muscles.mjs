@@ -1,0 +1,11 @@
+// Every muscle as the app shows it when selected, and whether tapping it there selects it. node dev/muscles.mjs OUT part parts
+import { createRequire } from 'node:module'; const pw = createRequire('/')('playwright'); const [, , out, part, parts] = process.argv;
+const { MUSCLES } = await import('../src/data/muscles.js'); const only = process.argv[5]?.split(','), list = MUSCLES.map((m, i) => ({ ...m, i })).filter((m) => (only ? only.includes(m.id) : m.i % +parts === +part));
+const b = await pw.chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const p = await (await b.newContext({ viewport: { width: 390, height: 780 }, reducedMotion: 'reduce' })).newPage(); p.on('pageerror', (e) => console.log('ERR', e.message)); await p.goto('http://localhost:5200/#' + list[0].id); await p.waitForFunction(() => window.atlas, null, { timeout: 40000 });
+await p.evaluate(() => { const S = window.atlas.S; S.renderer.setPixelRatio(0.7); S.key.castShadow = false; S.renderer.setPixelRatio = () => {}; }); await p.addStyleTag({ content: '#top,#tools,#sheet{visibility:hidden}' });
+for (const m of list) { await p.evaluate((id) => { location.hash = id; }, m.id); await p.waitForFunction((id) => window.atlas.state.muscle === id && !window.atlas.tween, m.id);
+  await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r))))); await p.screenshot({ path: `${out}/${String(m.i).padStart(2, '0')}-${m.id}.png`, clip: { x: 0, y: 0, width: 390, height: 410 } });
+  const hit = await p.evaluate(({ id, i }) => { const { S, body } = window.atlas, c = body.meta.muscles.find((x) => x.id === id), seen = {}; let n = 0; for (const s of [1, -1]) { const v = S.camera.position.clone().set(c.center[0] * s, c.center[1], c.center[2]).project(S.camera), x = (v.x + 1) / 2 * innerWidth, y = (1 - v.y) / 2 * innerHeight; for (let a = -3; a <= 3; a++) for (let q = -1; q <= 1; q++) { if (x + q * 14 < 0 || x + q * 14 > innerWidth) continue; const g = body.pick(S.renderer, S.camera, x + q * 14, y + a * 18, innerWidth, innerHeight); if (g === i + 1) n++; else if (g) seen[g] = (seen[g] || 0) + 1; } } return n; }, m);
+  if (!hit) console.log('NOT TAPPABLE', m.id, m.deep ? '(deep)' : ''); }
+await b.close();
